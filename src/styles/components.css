@@ -1,0 +1,556 @@
+/* ---------- Section containers ---------- */
+
+.card,
+.bleed {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* every section fills at least one full screen; its content sits centred in that space */
+  justify-content: center;
+  min-height: var(--page);
+  text-align: center;
+  overflow: hidden;
+}
+
+/*
+ * Sections have no box of their own: they sit directly on the one continuous
+ * sheet of parchment painted by .invite__flow, so each flows into the next.
+ * "card" and "bleed" remain only as hooks for per-section styling.
+ */
+
+/*
+ * A soft colour wash that fades in and out, so tinted sections melt into their neighbours.
+ * A section opts in by setting --wash. The invitation is listed separately because it is
+ * a "card" section, not a "bleed" one.
+ */
+.bleed::before,
+.invitation::before,
+.date::before,
+.couple::before,
+.wish-form::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, transparent 0%, var(--wash, transparent) 16%, var(--wash, transparent) 84%, transparent 100%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/*
+ * Artwork that used to hang from, or stand against, a card edge now fades in
+ * from the parchment instead of starting at a hard line.
+ */
+.art--fade-top {
+  -webkit-mask-image: linear-gradient(transparent 0%, #000 16%);
+  mask-image: linear-gradient(transparent 0%, #000 16%);
+}
+
+.art--fade-ends {
+  -webkit-mask-image: linear-gradient(transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+.art--fade-bottom {
+  -webkit-mask-image: linear-gradient(#000 74%, transparent 98%);
+  mask-image: linear-gradient(#000 74%, transparent 98%);
+}
+
+/* Content sits above absolutely positioned artwork. */
+.card > :not(.art),
+.bleed > :not(.art) {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * Scroll reveal. A section's contents fade and rise in the first time it comes
+ * into view. The section itself, and so its background wash (a ::before, which
+ * `> *` does not match), is never hidden: the colour is there from the start.
+ * `translate` is used rather than `transform` so pieces that are mirrored or
+ * swaying keep their own transforms.
+ */
+.reveal > * {
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
+    translate 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.reveal.is-visible > * {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal > * {
+    opacity: 1;
+    translate: 0 0;
+    transition: none;
+  }
+}
+
+.art {
+  display: block;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* ---------- Type ---------- */
+
+.caps {
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--maroon-ink);
+  font-variant-numeric: lining-nums;
+}
+
+.script-bold {
+  font-family: var(--font-script-bold);
+  color: var(--maroon);
+}
+
+.script {
+  font-family: var(--font-script);
+  color: var(--maroon);
+}
+
+.lead {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(var(--u) * 15.5);
+  line-height: 1.2;
+  color: #6a2a22;
+}
+
+/* ---------- Divider ---------- */
+
+.divider {
+  display: block;
+  flex: none;
+  color: var(--gold);
+  width: calc(var(--u) * 108);
+  height: auto;
+  margin-block: calc(var(--u) * 6);
+}
+
+.divider--lotus {
+  width: calc(var(--u) * 180);
+}
+
+/* ---------- Pill button ---------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 8);
+  height: calc(var(--u) * 33);
+  padding: 0 calc(var(--u) * 22);
+  border-radius: 999px;
+  border: 1px solid var(--maroon);
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: calc(var(--u) * 12.5);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease,
+    box-shadow 0.25s ease;
+}
+
+.pill svg {
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+  flex: none;
+}
+
+.pill--solid {
+  background: var(--maroon);
+  color: var(--parchment-light);
+  box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 6) rgba(124, 28, 43, 0.28);
+}
+
+.pill--outline {
+  background: rgba(255, 250, 238, 0.6);
+  border-color: var(--gold);
+  color: var(--maroon-ink);
+}
+
+.pill--gilded {
+  border: 1.5px solid #d9ab45;
+}
+
+.pill:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+@media (hover: hover) {
+  .pill--solid:hover {
+    background: #8f2233;
+    box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 12) rgba(124, 28, 43, 0.32);
+  }
+  .pill--outline:hover {
+    background: var(--maroon);
+    border-color: var(--maroon);
+    color: var(--parchment-light);
+  }
+}
+
+/* ---------- Forms ---------- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+  width: calc(var(--u) * 268);
+}
+
+.field {
+  position: relative;
+  width: 100%;
+}
+
+.field__icon {
+  position: absolute;
+  left: calc(var(--u) * 14);
+  top: calc(var(--u) * 9);
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+  color: #a8804a;
+  pointer-events: none;
+}
+
+.field__control {
+  display: block;
+  width: 100%;
+  height: calc(var(--u) * 32);
+  padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 42);
+  border: 1px solid var(--gold-light);
+  border-radius: calc(var(--u) * 9);
+  background: rgba(255, 248, 232, 0.55);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(var(--u) * 13.5);
+  color: var(--ink-strong);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.field--multiline .field__control {
+  height: auto;
+  min-height: calc(var(--u) * 68);
+  padding-block: calc(var(--u) * 8);
+  line-height: 1.3;
+  resize: none;
+}
+
+.field__control::placeholder {
+  color: #9a7a58;
+  opacity: 1;
+}
+
+.field__control:focus {
+  outline: none;
+  border-color: var(--maroon);
+  background: rgba(255, 250, 238, 0.85);
+}
+
+/* iOS zooms the page when a focused field's text is under 16px. */
+@media (pointer: coarse) {
+  .field__control {
+    font-size: max(16px, calc(var(--u) * 13.5));
+  }
+}
+
+.form__status {
+  min-height: 1.3em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(var(--u) * 12.5);
+  color: var(--maroon);
+}
+
+/* ---------- Sound button ---------- */
+
+.sound-toggle {
+  position: fixed;
+  z-index: 20;
+  top: 12px;
+  left: max(12px, calc(50vw - var(--column) / 2 + 12px));
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--gold-light);
+  background: rgba(251, 240, 220, 0.92);
+  color: var(--maroon-ink);
+  box-shadow: 0 2px 8px rgba(107, 63, 29, 0.18);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.sound-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sound-toggle:active {
+  transform: scale(0.94);
+}
+
+/* ---------- Falling rose petals ---------- */
+
+/*
+ * One canvas over the whole screen: above the page and its buttons, below the
+ * cover (so the shower is uncovered as the cover dissolves). It never takes a
+ * tap — everything underneath stays usable.
+ */
+.petals {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- Scroll cue ---------- */
+
+/*
+ * Pinned to the foot of the screen on the first page. The button itself only
+ * handles stepping aside (the is-hidden fade); the inner wrapper handles the
+ * late entrance, so the two never fight over opacity.
+ */
+.scroll-cue {
+  position: fixed;
+  z-index: 15;
+  left: 50%;
+  bottom: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateX(-50%);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease,
+    visibility 0s linear 0s;
+}
+
+.scroll-cue.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(10px);
+  transition-delay: 0s, 0s, 0.45s;
+}
+
+/* waits for the first page to finish unfolding before it appears */
+.scroll-cue__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: scroll-cue-in 0.9s ease 2.4s both;
+}
+
+.scroll-cue__label {
+  margin-bottom: 7px;
+  padding-left: 0.38em;
+  font-size: 11px;
+  letter-spacing: 0.38em;
+  line-height: 1;
+  text-shadow:
+    0 0 6px var(--parchment-light),
+    0 0 12px var(--parchment-light);
+}
+
+.scroll-cue__ring {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-light);
+  background: rgba(251, 240, 220, 0.9);
+  color: var(--maroon-ink);
+  box-shadow: 0 2px 8px rgba(107, 63, 29, 0.16);
+  transition: transform 0.2s ease;
+}
+
+.scroll-cue:active .scroll-cue__ring {
+  transform: scale(0.94);
+}
+
+.scroll-cue__ring svg {
+  width: 18px;
+  height: 18px;
+  animation: scroll-cue-bob 1.8s ease-in-out infinite;
+}
+
+/* on short screens the cue sits over the painted hands, so only the arrow is kept */
+@media (max-height: 640px) {
+  .scroll-cue__label {
+    display: none;
+  }
+}
+
+@keyframes scroll-cue-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* the arrow drifts down and fades, then starts again from the top */
+@keyframes scroll-cue-bob {
+  0% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  35% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue__inner {
+    animation-duration: 0.01s;
+  }
+
+  .scroll-cue__ring svg {
+    animation: none;
+  }
+}
+
+/* ---------- Seated couple ---------- */
+
+.couple-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+}
+
+.couple-scene__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+/*
+ * The lean: the upright painting is split along the bride's outline. One copy
+ * shows everything but her; the other shows only her and tilts from where she
+ * sits. The cut-out in the first is a touch smaller than the second, so the two
+ * overlap and no hairline shows while she is still upright.
+ */
+.couple-scene__setting {
+  clip-path: polygon(
+    evenodd,
+    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    35.6% 30%, 46% 30%, 47% 50.5%, 49.1% 54.5%, 49.5% 80%, 50.4% 94%, 50% 98.4%,
+    20.8% 98.4%, 21.2% 93.6%, 25.4% 90.3%, 29.6% 80.5%, 30.5% 55.5%, 35.6% 50%
+  );
+}
+
+.couple-scene__bride {
+  clip-path: polygon(
+    35% 29%, 46.5% 29%, 47.5% 50%, 49.6% 54%, 50% 80%, 51% 94%, 50.5% 99%,
+    20% 99%, 20.5% 93%, 25% 89.5%, 29% 80%, 30% 55%, 35% 49%
+  );
+  transform-origin: 41% 96%;
+}
+
+/* ---------- Swaying bells ---------- */
+
+.bells__part {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  animation: bell-sway 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* the higher bell: left half of the painting, hinged at the top of its chain */
+.bells__part--high {
+  clip-path: polygon(0 0, 50% 0, 50% 61%, 34.5% 61%, 34.5% 100%, 0 100%);
+  transform-origin: 23.5% 0;
+  --swing: 0.9deg;
+}
+
+/* the lower bell and the marigold strand: the rest, hinged at its own chain, slower and out of step */
+.bells__part--low {
+  position: absolute;
+  inset: 0 auto auto 0;
+  clip-path: polygon(50% 0, 100% 0, 100% 100%, 34.5% 100%, 34.5% 61%, 50% 61%);
+  transform-origin: 64% 0;
+  --swing: 0.65deg;
+  animation-duration: 8s;
+  animation-delay: -2.7s;
+}
+
+/* a pendulum that never quite repeats the same reach on both sides */
+@keyframes bell-sway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--swing) * -1));
+  }
+  50% {
+    transform: rotate(calc(var(--swing) * 0.85));
+  }
+}
+
+/*
+ * The same pendulum for other hanging artwork (garlands, the jasmine).
+ * --sway-post carries any transform the piece already has, such as mirroring.
+ */
+@keyframes hang-sway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--swing) * -1)) var(--sway-post, translateX(0));
+  }
+  50% {
+    transform: rotate(calc(var(--swing) * 0.85)) var(--sway-post, translateX(0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bells__part {
+    animation: none;
+  }
+}
